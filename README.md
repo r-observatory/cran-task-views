@@ -133,10 +133,6 @@ Rscript tests/testthat.R                 # unit tests
 Rscript scripts/svn_era.R extract ctv-rforge-svn-history.bundle   # rebuild data/ from the archive
 ```
 
-## License
-
-Each task view belongs to its maintainers. This repository is proprietary. Copyright (c) 2026 HJJB, LLC. All rights reserved; see [LICENSE](LICENSE).
-
 ## Feedback
 
 Found a bug, a wrong number, or a missing package? Report it at [r-observatory/feedback](https://github.com/r-observatory/feedback/issues/new/choose). All feedback about R Observatory, the site, the data, and the pipelines, is tracked in one place.
