@@ -28,8 +28,12 @@ if (!exists("parse_ctv_xml_membership", mode = "function")) {
 if (!exists("svn_snapshot", mode = "function")) {
   source(file.path(.script_dir, "svn_era.R"))
 }
+if (!exists("read_dictionary", mode = "function")) {
+  source(file.path(.script_dir, "dictionary.R"))
+}
 
-run_update <- function(io, out_dir, force_full = FALSE) {
+run_update <- function(io, out_dir, force_full = FALSE,
+                       dictionary_csv = file.path(.script_dir, "..", "dictionary.csv")) {
   dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
   views <- setdiff(io$available_views(), CTV_EXCLUDE)
   if (!isTRUE(force_full) && length(views) < VIEWS_FLOOR) {
@@ -104,9 +108,21 @@ run_update <- function(io, out_dir, force_full = FALSE) {
   db_path <- file.path(out_dir, DB_FILENAME)
   export_task_views(db_path, views_df, events_df, membership_df)
 
-  # The DB file is finalized and its connection closed inside export_task_views
-  # (on.exit dbDisconnect), so summary_integrity_core hashes the exact on-disk
-  # bytes with no open handle or journal skewing the size/sha256.
+  # What each table and column means, from dictionary.csv. A fault in that file
+  # costs the day its descriptions, not its release.
+  tryCatch({
+    dictionary <- read_dictionary(dictionary_csv)
+    con <- RSQLite::dbConnect(RSQLite::SQLite(), db_path)
+    tryCatch(write_dictionary(con, dictionary),
+             finally = RSQLite::dbDisconnect(con))
+  }, error = function(e) {
+    cat("::warning::data_dictionary not written: ", conditionMessage(e), "\n", sep = "")
+  })
+
+  # The DB file is finalized and every connection to it closed
+  # (export_task_views and the dictionary disconnect before returning), so
+  # summary_integrity_core hashes the exact on-disk bytes with no open handle or
+  # journal skewing the size/sha256.
   # complete = TRUE: run_update always performs a FULL deterministic replay of
   # every available view's entire revision history (full-not-partial). It aborts
   # via the VIEWS_FLOOR gate rather than publish a truncated catalog, so there is

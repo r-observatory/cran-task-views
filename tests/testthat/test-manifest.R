@@ -113,8 +113,9 @@ test_that("run_update writes a manifest.json whose core matches the built DB", {
   expect_equal(parsed$db_sha256, file_sha256(db_path))
   expect_equal(parsed$db_bytes, file.size(db_path))
   expect_true(parsed$complete)
-  # every user table of the built DB is enumerated
+  # every user table of the built DB is enumerated. data_dictionary is missing
+  # when dictionary.csv cannot be read, which test-dictionary-published.R covers.
   expect_setequal(
-    names(parsed$tables),
+    setdiff(names(parsed$tables), "data_dictionary"),
     c("cran_task_views", "cran_task_view_events", "cran_task_view_membership"))
 })
