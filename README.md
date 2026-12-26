@@ -88,8 +88,9 @@ For CRAN's data together with the other R Observatory sources, use
 ## Tables
 
 - `cran_task_views` - one row per task view: `name`, `topic`, `maintainer`,
-  `url`, `updated`, `retired` (the date a retired view left CRAN, NULL for a
-  current view). Key `name`.
+  `url`, `updated`, `retired` (the day a retired view's file was deleted on R-Forge
+  or, for Genetics, the last day of the history there; NULL for a current view).
+  Key `name`.
 - `cran_task_view_events` - the append-only membership event log: `view`,
   `package`, `event_type` (`added`, `removed`, `core_change`), `event_date`,
   `core`, `source` (`svn` for the R-Forge years, `git` for GitHub, and
@@ -98,6 +99,7 @@ For CRAN's data together with the other R Observatory sources, use
 - `cran_task_view_membership` - one row for every package that has ever been in a
   view, derived from the event log: `view`, `package`, `added_date`,
   `removed_date`, `currently_member`, `core`. Key `view`, `package`.
+- `data_dictionary` - what each table and column means.
 
 ## What to know before you use it
 
